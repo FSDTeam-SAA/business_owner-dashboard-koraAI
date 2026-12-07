@@ -14,7 +14,7 @@ const errors: Record<string, string> = {
   user_not_found: "No account was found with this email address.",
   wrong_password: "The password is incorrect. Please try again.",
   email_not_verified: "Verify your email address before signing in.",
-  role_not_allowed: "Please sign in with your business owner account.",
+  role_not_allowed: "This dashboard is for business owners. Employees sign in to the employee app; Front Desk staff use the Front Desk dashboard.",
   missing_credentials: "Enter your email address and password.",
   auth_service_unavailable: "The sign-in service is unavailable. Please try again.",
   session_required: "Sign in to continue to your business.",
@@ -118,6 +118,73 @@ function AuthForm({ mode }: { mode: Mode }) {
     </form>
     {mode === "verify" && <p className="auth-resend">Didn’t receive a code? <button type="button" onClick={resend} disabled={resending || cooldown > 0 || !email}>{resending ? "Sending…" : cooldown > 0 ? `Resend in ${cooldown}s` : "Resend code"}</button></p>}
     {mode !== "login" && <Link href="/login" className="auth-back"><ArrowLeft size={15} /> Back to sign in</Link>}
+    <div className="auth-security"><ShieldCheck size={14} /> Your business. Your data. Protected.</div>
+    <p className="auth-account-note">Business owner access</p>
+  </div>;
+}
+
+type Invitation = { name: string; email: string; businessName?: string };
+// One-time setup link from the invitation email: choose a password, then sign straight in.
+export function AcceptInvite() {
+  return <Suspense fallback={<div className="auth-loading"><Loader2 className="animate-spin" /> Loading…</div>}><AcceptInviteForm /></Suspense>;
+}
+function AcceptInviteForm() {
+  const params = useSearchParams();
+  const token = params.get("token") || "";
+  const [invitation, setInvitation] = useState<Invitation | null>(null);
+  const [state, setState] = useState<"loading" | "ready" | "invalid">(token ? "loading" : "invalid");
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(token ? "" : "This invitation link is incomplete. Open the link from your email again.");
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    authApi.previewInvitation({ token })
+      .then(res => { if (active) { setInvitation(res.data?.data); setState("ready"); } })
+      .catch(err => { if (active) { setError(errorMessage(err)); setState("invalid"); } });
+    return () => { active = false; };
+  }, [token]);
+  const change = (setter: (value: string) => void) => (event: React.ChangeEvent<HTMLInputElement>) => { setter(event.target.value); setError(""); };
+  async function submit(event: React.FormEvent) {
+    event.preventDefault(); if (busy || !invitation) return; setError("");
+    if (password.length < 8) { setError("Use at least 8 characters for your password."); return; }
+    if (password !== confirmation) { setError("The passwords don’t match."); return; }
+    setBusy(true);
+    try {
+      await authApi.acceptInvitation({ token, password, confirmPassword: confirmation });
+    } catch (err) { setError(errorMessage(err)); setBusy(false); return; }
+    // The account is ready; sign in with the password just chosen.
+    const loginFallback = `/login?email=${encodeURIComponent(invitation.email)}&reset=success`;
+    try {
+      const result = await signIn("credentials", { email: invitation.email, password, redirect: false, redirectTo: "/dashboard" });
+      const session = result?.ok && !result.error ? await getSession() : null;
+      window.location.replace(session && isBusinessDashboardRole(session.user?.role) ? "/dashboard" : loginFallback);
+    } catch { window.location.replace(loginFallback); }
+  }
+  const first = invitation?.name?.split(" ")[0];
+  return <div className="auth-card">
+    <Link href="/login" className="auth-brand" aria-label="NOVYA sign in"><span className="auth-monogram">N</span><span>NOVYA</span></Link>
+    <div className="auth-heading">
+      <span className="auth-eyebrow">WELCOME TO NOVYA</span>
+      <h1>{state === "invalid" ? "This link can’t be used" : first ? `Welcome, ${first}` : "Set up your account"}</h1>
+      <p>{state === "invalid" ? "Setup links work once and expire after 7 days." : invitation?.businessName ? `Choose a password to open the ${invitation.businessName} dashboard.` : "Choose a password to open your business dashboard."}</p>
+    </div>
+    {state === "loading" && <div className="auth-loading"><Loader2 className="animate-spin" /> Checking your invitation…</div>}
+    {state === "invalid" && <>
+      {error && <div className="auth-feedback error" role="alert">{error}</div>}
+      <p className="auth-resend">Already set your password? <Link href="/login">Sign in</Link></p>
+      <Link className="auth-recovery" href="/forgot-password">Forgot your password? Get a reset code <ArrowRight size={15} /></Link>
+    </>}
+    {state === "ready" && invitation && <form onSubmit={submit} className="auth-form">
+      <label className="auth-field">Email address<input type="email" name="email" autoComplete="username" value={invitation.email} readOnly disabled /></label>
+      <label className="auth-field"><span className="auth-label-row">Create password</span><span className="auth-password"><input autoFocus name="password" type={visible ? "text" : "password"} autoComplete="new-password" placeholder="At least 8 characters" value={password} onChange={change(setPassword)} minLength={8} maxLength={128} required disabled={busy} /><button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? "Hide password" : "Show password"}>{visible ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>
+      <label className="auth-field">Confirm password<input type="password" name="confirmation" autoComplete="new-password" placeholder="Enter your password again" value={confirmation} onChange={change(setConfirmation)} required minLength={8} maxLength={128} disabled={busy} /></label>
+      <div className="auth-password-rules"><span className={password.length >= 8 ? "met" : ""}><Check size={13} /> At least 8 characters</span><span className={confirmation && password === confirmation ? "met" : ""}><Check size={13} /> Passwords match</span></div>
+      {error && <div className="auth-feedback error" role="alert">{error}</div>}
+      <button className="auth-submit" type="submit" disabled={busy}>{busy ? <><Loader2 size={17} className="animate-spin" />Setting up…</> : <>Create account and sign in<ArrowRight size={17} /></>}</button>
+    </form>}
     <div className="auth-security"><ShieldCheck size={14} /> Your business. Your data. Protected.</div>
     <p className="auth-account-note">Business owner access</p>
   </div>;

@@ -5,6 +5,8 @@ export const authApi = {
   forgotPassword: (data: { email: string }) => api.post("/auth/forget-password", data),
   verifyResetOtp: (data: { email: string; otp: string }) => api.post("/auth/verify-reset-otp", data),
   resetPassword: (data: object) => api.post("/auth/reset-password", data),
+  previewInvitation: (data: { token: string }) => api.post("/auth/invitation/preview", data),
+  acceptInvitation: (data: { token: string; password: string; confirmPassword: string }) => api.post("/auth/invitation/accept", data),
   logout: () => api.post("/auth/logout"),
 };
 

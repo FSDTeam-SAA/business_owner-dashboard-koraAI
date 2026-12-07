@@ -11,6 +11,8 @@ const publicApiPaths = [
   "/auth/forget-password",
   "/auth/verify-reset-otp",
   "/auth/reset-password",
+  "/auth/invitation/preview",
+  "/auth/invitation/accept",
 ];
 
 const sessionRetryDelays = [0, 100, 250, 500, 1000];

@@ -1,7 +1,8 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
+import { isBusinessDashboardRole } from "@/lib/roles";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -10,7 +11,10 @@ import { ownerSetupApi } from "@/lib/owner-setup";
 import { apiError } from "@/lib/owner-overview";
 
 export function AuthSessionGate({ children }: { children: React.ReactNode }) {
-  const { status } = useSession();
+  const { status, data: session } = useSession();
+  // A session that is not a business owner (e.g. an employee signed in before
+  // employees were moved to the app) is ended instead of showing owner pages.
+  const wrongRole = status === "authenticated" && !isBusinessDashboardRole(session?.user?.role);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -21,7 +25,11 @@ export function AuthSessionGate({ children }: { children: React.ReactNode }) {
     }
   }, [pathname, router, status]);
 
-  if (status !== "authenticated") {
+  useEffect(() => {
+    if (wrongRole) void signOut({ callbackUrl: "/login?error=role_not_allowed" });
+  }, [wrongRole]);
+
+  if (status !== "authenticated" || wrongRole) {
     return (
       <div className="flex h-dvh items-center justify-center bg-[#050d1a] text-gray-300">
         <div className="flex items-center gap-2 text-sm">

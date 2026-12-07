@@ -1,11 +1,11 @@
 export const BUSINESS_OWNER_ROLE = "business_owner";
-export const EMPLOYEE_ROLE = "employee";
 
 export function normalizeRole(role?: string | null) {
   return String(role ?? "").trim().toLowerCase();
 }
 
+// Only business owners use this dashboard. Employees sign in to the employee app;
+// employees with Front Desk access use the Front Desk dashboard.
 export function isBusinessDashboardRole(role?: string | null) {
-  const normalizedRole = normalizeRole(role);
-  return normalizedRole === BUSINESS_OWNER_ROLE || normalizedRole === EMPLOYEE_ROLE;
+  return normalizeRole(role) === BUSINESS_OWNER_ROLE;
 }

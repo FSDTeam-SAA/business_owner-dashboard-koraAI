@@ -15,7 +15,8 @@ export const proxy = auth((req) => {
   const isAuthPage = pathname.startsWith("/login") ||
     pathname.startsWith("/forgot-password") ||
     pathname.startsWith("/verify-otp") ||
-    pathname.startsWith("/reset-password");
+    pathname.startsWith("/reset-password") ||
+    pathname.startsWith("/accept-invite");
 
   if (!isLoggedIn && !isAuthPage) {
     return NextResponse.redirect(loginUrl(req, "session_required"));
