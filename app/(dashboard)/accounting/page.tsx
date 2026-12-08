@@ -5,7 +5,7 @@ import "./accounting.css";
 import { useKoraDrawer } from "@/components/owner/kora-drawer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { accountingApi } from "@/lib/api";
+import { accountingApi, customersApi } from "@/lib/api";
 import { Header } from "@/components/layout/header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -101,11 +101,14 @@ export default function AccountingPage() {
   const [tableActionOpen, setTableActionOpen] = useState(false);
   const [createType, setCreateType] = useState("invoice");
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
+  const [payInvoice, setPayInvoice] = useState<{ id: string; label: string; amount: number } | null>(null);
+  const [receiptNo, setReceiptNo] = useState("");
   const [invoiceForm, setInvoiceForm] = useState({
     amount: "",
     dueDate: "",
     description: "",
     type: "invoice",
+    customerId: "",
   });
 
   useEffect(() => {
@@ -180,6 +183,13 @@ export default function AccountingPage() {
     enabled: Boolean(selectedInvoiceId),
   });
 
+  const { data: customersResponse } = useQuery({
+    queryKey: ["accounting-customers"],
+    queryFn: () => customersApi.getAll({ limit: 100 }).then((response) => response.data),
+    enabled: createOpen,
+  });
+  const customers = useMemo(() => asArray(customersResponse?.data), [customersResponse?.data]);
+
   const createTypeLabel =
     {
       invoice: "Invoice",
@@ -194,6 +204,7 @@ export default function AccountingPage() {
         dueDate: invoiceForm.dueDate || undefined,
         description: invoiceForm.description || undefined,
         type: createType || invoiceForm.type || "invoice",
+        customer_id: createType !== "expense" && invoiceForm.customerId ? invoiceForm.customerId : undefined,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["accounting-dashboard"] });
@@ -201,7 +212,7 @@ export default function AccountingPage() {
       setCreateOpen(false);
       queryClient.invalidateQueries({ queryKey: ["accounting-revenue"] });
       setCreateType("invoice");
-      setInvoiceForm({ amount: "", dueDate: "", description: "", type: "invoice" });
+      setInvoiceForm({ amount: "", dueDate: "", description: "", type: "invoice", customerId: "" });
       toast.success(`${createTypeLabel} created`);
     },
     onError: (error: any) =>
@@ -209,8 +220,11 @@ export default function AccountingPage() {
   });
 
   const recordPaymentMutation = useMutation({
-    mutationFn: (id: string) => accountingApi.recordPayment(id),
+    mutationFn: (payment: { id: string; amount: number; receiptNo: string }) =>
+      accountingApi.recordPayment(payment.id, { receiptNo: payment.receiptNo, amount: payment.amount, confirm: true }),
     onSuccess: () => {
+      setPayInvoice(null);
+      setReceiptNo("");
       queryClient.invalidateQueries({ queryKey: ["accounting-dashboard"] });
       queryClient.invalidateQueries({ queryKey: ["accounting-invoices"] });
       queryClient.invalidateQueries({ queryKey: ["accounting-revenue"] });
@@ -412,14 +426,26 @@ export default function AccountingPage() {
             <DialogDescription>
               {createType === "refund" ? "Record a customer refund for your business." : createType === "expense"
                 ? "Add a business expense for operational tracking."
-                : createType === "quote"
-                  ? "Create an estimate that can later be converted to an invoice."
-                  : createType === "credit_note"
-                    ? "Create a correction or refund document."
-                    : "Create a new invoice through your accounting system."}
+                : "Create a new invoice through your accounting system."}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
+            {createType !== "expense" && (
+              <div>
+                <label className="mb-1 block text-xs text-gray-400" htmlFor="ac-customer">Customer (optional)</label>
+                <select
+                  id="ac-customer"
+                  className="h-9 w-full rounded-md border border-white/10 bg-transparent px-3 text-sm text-gray-100"
+                  value={invoiceForm.customerId}
+                  onChange={(event) => setInvoiceForm((current) => ({ ...current, customerId: event.target.value }))}
+                >
+                  <option value="" className="bg-gray-900">No customer</option>
+                  {customers.map((customer: any) => (
+                    <option key={customer._id} value={customer._id} className="bg-gray-900">{customer.name}</option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
               <label className="mb-1 block text-xs text-gray-400">Amount</label>
               <Input
@@ -454,6 +480,51 @@ export default function AccountingPage() {
               Create {createTypeLabel}
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(payInvoice)} onOpenChange={(open) => !open && !recordPaymentMutation.isPending && setPayInvoice(null)}>
+        <DialogContent className="ac-dialog">
+          <DialogHeader>
+            <DialogTitle>Record payment</DialogTitle>
+            <DialogDescription>
+              Mark invoice {payInvoice?.label} as paid in cash or by bank transfer. This is recorded in the audit log.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="space-y-3 text-sm"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (payInvoice && receiptNo.trim()) {
+                recordPaymentMutation.mutate({ id: payInvoice.id, amount: payInvoice.amount, receiptNo: receiptNo.trim() });
+              }
+            }}
+          >
+            <div className="flex justify-between border-b border-[#1e2d40] pb-2">
+              <span className="text-gray-500">Amount received</span>
+              <span className="font-medium text-gray-100">{formatCurrency(payInvoice?.amount || 0)}</span>
+            </div>
+            <label className="block space-y-1">
+              <span className="text-gray-400">Receipt or reference number</span>
+              <Input
+                value={receiptNo}
+                onChange={(event) => setReceiptNo(event.target.value)}
+                maxLength={100}
+                placeholder="e.g. R-1042 or bank reference"
+                required
+                autoFocus
+              />
+            </label>
+            <p className="text-xs text-gray-500">For your security this needs a sign-in from the last 10 minutes.</p>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" onClick={() => setPayInvoice(null)} disabled={recordPaymentMutation.isPending}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={!receiptNo.trim() || recordPaymentMutation.isPending}>
+                {recordPaymentMutation.isPending ? "Recording…" : "Confirm payment"}
+              </Button>
+            </div>
+          </form>
         </DialogContent>
       </Dialog>
 
@@ -764,8 +835,11 @@ export default function AccountingPage() {
                                   size="icon"
                                   variant="outline"
                                   className="h-8 w-8 rounded-lg"
-                                  disabled={invoice.status === "paid" || recordPaymentMutation.isPending}
-                                  onClick={() => recordPaymentMutation.mutate(String(invoice._id))}
+                                  disabled={!["pending", "overdue"].includes(invoice.status) || recordPaymentMutation.isPending}
+                                  onClick={() => {
+                                    setReceiptNo("");
+                                    setPayInvoice({ id: String(invoice._id), label: String(invoice.transaction_id || ""), amount: Number(invoice.amount) || 0 });
+                                  }}
                                   title="Record payment"
                                 >
                                   <Send className="h-3.5 w-3.5" />

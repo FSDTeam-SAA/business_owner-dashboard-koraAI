@@ -8,6 +8,7 @@ import {
   appointmentsApi,
   calendarApi,
   customersApi,
+  employeesApi,
   servicesApi,
 } from "@/lib/api";
 import {
@@ -139,6 +140,7 @@ export function AppointmentDetailsDialog({ open, onOpenChange, appointmentId }: 
   const [editLocation, setEditLocation] = useState("");
   const [editColor, setEditColor] = useState(COLOR_SWATCHES[0]);
   const [editNotes, setEditNotes] = useState("");
+  const [editEmployee, setEditEmployee] = useState("");
   const [showFullHistory, setShowFullHistory] = useState(false);
 
   const { data: appointmentResponse, isLoading, error: appointmentError, refetch: reloadAppointment } = useQuery({
@@ -162,6 +164,15 @@ export function AppointmentDetailsDialog({ open, onOpenChange, appointmentId }: 
   const services = useMemo(() => asArray(servicesResponse?.data), [
     servicesResponse?.data,
   ]);
+
+  // Online (provider) bookings reserve the employee, so only directly created appointments can be reassigned.
+  const canReassign = Boolean(appointment) && !appointment?.org_id && ["upcoming", "rescheduled"].includes(appointment?.status);
+  const { data: employeesResponse } = useQuery({
+    queryKey: ["appointment-employees"],
+    queryFn: () => employeesApi.getAll({ limit: 100 }).then((response) => response.data),
+    enabled: open && mode === "edit" && canReassign,
+  });
+  const teamMembers = useMemo(() => asArray(employeesResponse?.data), [employeesResponse?.data]);
 
   const customerId = appointment?.customer?._id || appointment?.client?._id;
 
@@ -199,6 +210,7 @@ export function AppointmentDetailsDialog({ open, onOpenChange, appointmentId }: 
       setEditLocation(appointment.location || "");
       setEditColor(appointment.color || COLOR_SWATCHES[0]);
       setEditNotes(appointment.bookingNotes || "");
+      setEditEmployee(appointment.employee?._id || "");
     }
   }, [open, appointment]);
   /* eslint-enable react-hooks/set-state-in-effect */
@@ -247,6 +259,7 @@ export function AppointmentDetailsDialog({ open, onOpenChange, appointmentId }: 
     if (editLocation !== (original.location || "")) payload.location = editLocation;
     if (editColor !== (original.color || "")) payload.color = editColor;
     if (editNotes !== (original.bookingNotes || "")) payload.bookingNotes = editNotes;
+    if (canReassign && editEmployee && editEmployee !== (original.employee?._id || "")) payload.employee = editEmployee;
 
     const originalISO = original.displayDate || toISODate(new Date(original.appointmentDate));
     const dateChanged = editDate !== originalISO;
@@ -400,6 +413,23 @@ export function AppointmentDetailsDialog({ open, onOpenChange, appointmentId }: 
 
                   {/* Employee */}
                   <Row label="Employee" icon={<UserIcon className="h-3.5 w-3.5 text-gray-500" />}>
+                    {mode === "edit" && canReassign ? (
+                      <Select value={editEmployee} onValueChange={setEditEmployee}>
+                        <SelectTrigger className="h-8 w-44 text-xs">
+                          <SelectValue placeholder={employee?.name || "Select"} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {teamMembers.map((item: any) => {
+                            const id = item.userId?._id || item._id;
+                            return (
+                              <SelectItem key={id} value={id}>
+                                {item.userId?.name || "Employee"}
+                              </SelectItem>
+                            );
+                          })}
+                        </SelectContent>
+                      </Select>
+                    ) : (
                     <div className="flex items-center gap-2">
                       <Avatar className="h-5 w-5">
                         {employee?.profileImage?.url ? (
@@ -414,6 +444,7 @@ export function AppointmentDetailsDialog({ open, onOpenChange, appointmentId }: 
                         {employee?.name || "—"}
                       </span>
                     </div>
+                    )}
                   </Row>
 
                   {/* Date */}
@@ -594,26 +625,6 @@ export function AppointmentDetailsDialog({ open, onOpenChange, appointmentId }: 
                   ) : null}
                 </div>
 
-                {/* Reminders */}
-                <div>
-                  <p className="mb-2 text-xs font-medium text-gray-300">Reminders</p>
-                  <div className="space-y-1 rounded-xl border border-[#1e2d40] bg-[#0d1526] p-3">
-                    {[
-                      { label: "Email Reminder", note: "24 hours before" },
-                      { label: "SMS Reminder", note: "2 hours before" },
-                    ].map((reminder) => (
-                      <div
-                        key={reminder.label}
-                        className="flex items-center justify-between border-b border-[#1e2d40] py-1.5 text-xs last:border-0"
-                      >
-                        <span className="text-gray-200">{reminder.label}</span>
-                        <div className="flex items-center gap-2">
-                          <span className="text-gray-400">Not configured</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </div>
             </div>
           )}

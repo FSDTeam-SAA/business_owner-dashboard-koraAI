@@ -43,8 +43,10 @@ export function OwnerTeam() {
     </>}
   </main></div>;
 }
+// With Front Desk on, the server keeps the employee's own grants as `own:` markers beside the desk set.
+const ownPermissions = (membership?: { role?: string; permissions?: string[] } | null) => { const list = membership?.permissions || []; return membership?.role === 'front_desk' && list.some(p => p.startsWith('own:')) ? list.filter(p => p.startsWith('own:')).map(p => p.slice(4)) : list; };
 function EmployeeRecord({ record, locations }: { record: TeamRecord; locations: { _id: string; name: string }[] }) {
-  const params = useSearchParams(), router = useRouter(), client = useQueryClient(), ask = useKoraDrawer(); const employee = record.employee, profile = record.profile, tab = params.get('tab') || 'overview'; const [note, setNote] = useState(''), [permissions, setPermissions] = useState(record.membership?.permissions || []), [confirmRevoke, setConfirmRevoke] = useState(false);
+  const params = useSearchParams(), router = useRouter(), client = useQueryClient(), ask = useKoraDrawer(); const employee = record.employee, profile = record.profile, tab = params.get('tab') || 'overview'; const [note, setNote] = useState(''), [permissions, setPermissions] = useState(() => ownPermissions(record.membership)), [confirmRevoke, setConfirmRevoke] = useState(false);
   const refresh = () => { client.invalidateQueries({ queryKey: ['owner-team-record', employee._id] }); client.invalidateQueries({ queryKey: ['owner-team'] }); };
   const notes = useMutation({ mutationFn: () => ownerTeamApi.note(employee._id, note.trim()), onSuccess: () => { setNote(''); refresh(); } });
   const grant = useMutation({ mutationFn: () => ownerTeamApi.permissions(employee._id, permissions.filter(key => permissionsList.some(([value]) => value === key))), onSuccess: () => { toast.success('Organization permissions saved'); refresh(); } });
