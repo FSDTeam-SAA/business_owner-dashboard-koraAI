@@ -129,6 +129,9 @@ type Props = {
   mode?: "personal" | "team";
   showService?: boolean;
   defaultDate?: Date | null;
+  /** Pre-selected customer / employee (calendar deep links). */
+  defaultCustomerId?: string;
+  defaultEmployeeId?: string;
   onCreated?: () => void;
 };
 
@@ -138,6 +141,8 @@ export function CreateAppointmentDialog({
   mode = "team",
   showService = true,
   defaultDate = null,
+  defaultCustomerId = "",
+  defaultEmployeeId = "",
   onCreated,
 }: Props) {
   const queryClient = useQueryClient();
@@ -155,8 +160,8 @@ export function CreateAppointmentDialog({
     [defaultDate, now]
   );
 
-  const [customerId, setCustomerId] = useState("");
-  const [employeeId, setEmployeeId] = useState("");
+  const [customerId, setCustomerId] = useState(defaultCustomerId);
+  const [employeeId, setEmployeeId] = useState(defaultEmployeeId);
   const [service, setService] = useState("");
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(defaultDateValue);
@@ -217,8 +222,8 @@ export function CreateAppointmentDialog({
   const resetForm = () => {
     const current = new Date();
     const later = new Date(current.getTime() + 60 * 60 * 1000);
-    setCustomerId("");
-    setEmployeeId("");
+    setCustomerId(defaultCustomerId);
+    setEmployeeId(defaultEmployeeId);
     setService("");
     setTitle("");
     setDate(defaultDateValue);

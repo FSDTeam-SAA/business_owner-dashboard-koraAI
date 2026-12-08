@@ -53,21 +53,10 @@ export const accountingApi = {
   create: (data: object) => api.post("/accounting", data),
   update: (id: string, data: object) => api.put(`/accounting/${id}`, data),
   delete: (id: string) => api.delete(`/accounting/${id}`),
-  recordPayment: (id: string) => api.patch(`/accounting/${id}/pay`),
+  // Cash settlement: needs a recent sign-in, the receipt number and the exact amount.
+  recordPayment: (id: string, body: { receiptNo: string; amount: number; confirm: true }) =>
+    api.patch(`/accounting/${id}/pay`, body),
   export: () => api.get("/accounting/export"),
-};
-
-export const requestsApi = {
-  getAll: (params?: object) => api.get("/requests", { params }),
-  getById: (id: string) => api.get(`/requests/${id}`),
-  create: (data: object) => api.post("/requests", data),
-  approve: (id: string, data?: { adminNote?: string }) => api.patch(`/requests/${id}/approve`, data || {}),
-  reject: (id: string, data?: { adminNote?: string }) => api.patch(`/requests/${id}/reject`, data || {}),
-  getHistory: () => api.get("/requests/history"),
-  // Employee leave requests (separate Leave model, surfaced in the same Requests dashboard)
-  getLeaves: () => api.get("/work/leave/all"),
-  leaveAction: (id: string, data: { status: "Approved" | "Rejected"; reviewNote?: string }) =>
-    api.put(`/work/leave/${id}/action`, data),
 };
 
 export const servicesApi = {
@@ -128,20 +117,6 @@ export const emailProviderApi = {
     api.post("/gmail/send-email", data),
 };
 
-export const koraAssistantApi = {
-  sendMessage: (data: { message: string }) => api.post("/kora-assistant/message", data),
-  getHistory: (params?: object) => api.get("/kora-assistant/history", { params }),
-  getSuggestions: () => api.get("/kora-assistant/suggestions"),
-  getCapabilities: () => api.get("/kora-assistant/capabilities"),
-  clearHistory: () => api.delete("/kora-assistant/history"),
-};
-
-export const aiDataApi = {
-  create: (data: { message: string }) => api.post("/ai-data/create-ai-data", data),
-  getAll: () => api.get("/ai-data/get-ai-data"),
-  delete: (id: string) => api.delete(`/ai-data/delete-ai-data/${id}`),
-};
-
 export const koraGoApi = {
   getDashboard: () => api.get("/kora-go/overview"),
   getLiveActivity: () => api.get("/kora-go/live-activity"),
@@ -168,10 +143,3 @@ export const subscriptionApi = {
   cancel: () => api.post("/subscription/cancel"),
 };
 
-export const liveViewApi = {
-  getActivity: (params?: object) => api.get("/activity", { params }),
-  getAppointmentsToday: () => api.get("/appointments", { params: { date: new Date().toISOString().split("T")[0] } }),
-  getConversations: (params?: object) => api.get("/inbox", { params }),
-  getCalls: (params?: object) => api.get("/call", { params }),
-  getKoraGoLiveActivity: () => api.get("/kora-go/live-activity"),
-};
