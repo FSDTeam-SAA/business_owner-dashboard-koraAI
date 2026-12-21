@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { accountingApi, customersApi } from "@/lib/api";
 import { Header } from "@/components/layout/header";
+import { useFitLimit } from "@/lib/use-fit-limit";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -93,6 +94,9 @@ export default function AccountingPage() {
   const headerActionRef = useRef<HTMLDivElement>(null);
   const tableActionRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(1);
+  // Invoices per page: as many rows as fit the screen (fit mode) or 10.
+  const invoiceBox = useRef<HTMLDivElement>(null);
+  const invoiceLimit = useFitLimit(invoiceBox, { fallback: 10, min: 2, max: 50, page, setPage, cacheKey: "owner-invoices" });
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [period, setPeriod] = useState("month");
@@ -165,12 +169,12 @@ export default function AccountingPage() {
   });
 
   const { data: invoicesResponse, isLoading: invoicesLoading, isError: invoicesError, refetch: refreshInvoices } = useQuery({
-    queryKey: ["accounting-invoices", page, search, statusFilter],
+    queryKey: ["accounting-invoices", page, invoiceLimit, search, statusFilter],
     queryFn: () =>
       accountingApi
         .getAll({
           page,
-          limit: 10,
+          limit: invoiceLimit,
           search: search || undefined,
           status: statusFilter === "all" ? undefined : statusFilter,
         })
@@ -371,10 +375,9 @@ export default function AccountingPage() {
   ];
 
   return (
-    <div className="dashboard-page accounting-page flex flex-col">
+    <div className="dashboard-page accounting-page fit-page flex flex-col">
       <Header
         title="Accounting"
-        subtitle="Track your finances, manage invoices and grow your business."
         action={
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" className="h-8 text-xs" onClick={exportInvoices}>
@@ -395,7 +398,7 @@ export default function AccountingPage() {
                 <ChevronDown className="ml-1 h-3.5 w-3.5" />
               </Button>
               {actionOpen ? (
-                <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-lg border border-[#1e2d40] bg-[#0d1a2d] shadow-xl">
+                <div className="nv-menu-panel absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-lg border border-[#1e2d40] bg-[#0d1a2d] shadow-xl">
                   {accountingActions.map((action) => (
                     <button
                       key={action.label}
@@ -561,7 +564,6 @@ export default function AccountingPage() {
       </Dialog>
 
       <div className="dashboard-content ac-content">
-        <div className="ac-page-heading"><div><span>BUSINESS FINANCES</span><h1>Accounting overview</h1><p>Your revenue, payments and invoices in one place.</p></div><span className="ac-live-label"><i /> Account records</span></div>
         {dashboardError && <div className="ac-error" role="alert">Financial summary could not be loaded.<button onClick={() => refreshDashboard()}>Try again</button></div>}
         <div className="ac-layout">
           <div className="ac-main">
@@ -626,7 +628,7 @@ export default function AccountingPage() {
                     No revenue data available for this period.
                   </p>
                 ) : (
-                  chartData.length === 1 ? <ResponsiveContainer width="100%" height={220}><BarChart data={chartData} barSize={48} margin={{ top: 20, right: 15, left: 0, bottom: 0 }}><CartesianGrid vertical={false} stroke="var(--nv-border)" strokeDasharray="3 5" /><XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--nv-muted)' }} axisLine={false} tickLine={false} /><YAxis tick={{ fontSize: 11, fill: 'var(--nv-muted)' }} axisLine={false} tickLine={false} /><Tooltip formatter={formatTooltipCurrency} contentStyle={{ background: 'var(--nv-raised)', border: '1px solid var(--nv-border)', borderRadius: 8 }} /><Bar dataKey="revenue" fill="#8493dd" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer> : <ResponsiveContainer width="100%" height={220}>
+                  <div className="ac-chart-box">{chartData.length === 1 ? <ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} barSize={48} margin={{ top: 20, right: 15, left: 0, bottom: 0 }}><CartesianGrid vertical={false} stroke="var(--nv-border)" strokeDasharray="3 5" /><XAxis dataKey="label" tick={{ fontSize: 11, fill: 'var(--nv-muted)' }} axisLine={false} tickLine={false} /><YAxis tick={{ fontSize: 11, fill: 'var(--nv-muted)' }} axisLine={false} tickLine={false} /><Tooltip formatter={formatTooltipCurrency} contentStyle={{ background: 'var(--nv-raised)', border: '1px solid var(--nv-border)', borderRadius: 8 }} /><Bar dataKey="revenue" fill="#8493dd" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer> : <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={chartData}>
                       <defs>
                         <linearGradient id="accountingRevenue" x1="0" y1="0" x2="0" y2="1">
@@ -663,7 +665,7 @@ export default function AccountingPage() {
                         strokeWidth={2}
                       />
                     </AreaChart>
-                  </ResponsiveContainer>
+                  </ResponsiveContainer>}</div>
                 )}
               </CardContent>
             </Card>
@@ -701,7 +703,7 @@ export default function AccountingPage() {
                           <ChevronDown className="h-4 w-4 border-l border-blue-400/30 pl-1" />
                         </Button>
                         {tableActionOpen ? (
-                          <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-lg border border-[#1e2d40] bg-[#0d1a2d] shadow-xl">
+                          <div className="nv-menu-panel absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-lg border border-[#1e2d40] bg-[#0d1a2d] shadow-xl">
                             {accountingActions.map((action) => (
                               <button
                                 key={action.label}
@@ -752,7 +754,7 @@ export default function AccountingPage() {
                     <p className="text-sm text-gray-500">No invoices found.</p>
                   </div>
                 ) : (
-                  <div className="min-h-0 flex-1 overflow-auto">
+                  <div ref={invoiceBox} className="ac-invoice-box min-h-0 flex-1 overflow-auto">
                     <table className="w-full">
                       <thead>
                         <tr className="border-b border-[#1e2d40]">

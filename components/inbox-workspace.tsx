@@ -11,6 +11,7 @@ import { useInboxSocket } from "@/lib/socket";
 import { apiError } from "@/lib/owner-overview";
 import { OwnerEmailWorkspace } from "@/components/owner/inbox-email";
 import { Header } from "@/components/layout/header";
+import { TopbarActions } from "@/components/owner/topbar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -55,7 +56,8 @@ import {
 
 type InboxWorkspaceProps = {
   dashboardKey: string;
-  subtitle: string;
+  /** Not shown: the page title lives in the top bar. */
+  subtitle?: string;
   recipientSearchPlaceholder: string;
   emptyConversationText: string;
   taskHref?: string;
@@ -194,7 +196,6 @@ function usePersistentState<T>(key: string, fallback: T) {
 
 export function InboxWorkspace({
   dashboardKey,
-  subtitle,
   recipientSearchPlaceholder,
   emptyConversationText,
   taskHref,
@@ -768,12 +769,11 @@ export function InboxWorkspace({
   );
 
   return (
-    <div className="ni-page">
+    <div className="ni-page fit-page">
       <Header title={activeTab === "chat" ? "Inbox" : "Email"} />
 
-      {/* Tabs row — inside content, below header */}
-      <div className="ni-heading flex items-center justify-end gap-2 border-b border-[#1e2d40] bg-[#070f1c] px-4 py-2 sm:px-6">
-        <div className="ni-heading-copy"><h1>{activeTab === "chat" ? "Inbox" : "Email"}</h1><p>{activeTab === "chat" ? subtitle : "Your business mailbox, organized in one place."}</p></div>
+      {/* Inbox / Email tabs and the compose action sit in the top bar on desktop. */}
+      <TopbarActions><div className="ni-heading flex items-center gap-2">
         <div className="flex items-center rounded-xl border border-[#1e2d40] bg-[#0a1628] p-1 gap-1">
           <button
             type="button"
@@ -800,7 +800,7 @@ export function InboxWorkspace({
           <Plus className="mr-1 h-3.5 w-3.5" />
           {activeTab === "chat" ? "New Conversation" : "Compose Email"}
         </Button>
-      </div>
+      </div></TopbarActions>
 
       <div className="ni-body p-3 sm:p-4 lg:p-6">
         {recipientParam && (deepRecipient.isError || (deepRecipient.isSuccess && !deepRecipient.data)) && <div className="ni-query-error" role="alert">{deepRecipient.isError ? apiError(deepRecipient.error) : 'This recipient is unavailable for messaging.'}</div>}

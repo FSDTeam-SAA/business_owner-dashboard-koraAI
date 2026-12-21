@@ -6,6 +6,8 @@ import { DashboardThemeProvider } from "@/lib/dashboard-theme";
 import { KoraDrawerProvider } from "@/components/owner/kora-drawer";
 import { OwnerSettingsPreferences } from "@/components/owner/settings-preferences";
 import "./owner.css";
+import "./fit.css";
+import "./overlays.css";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,7 +20,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="nv-shell">
               <Sidebar />
               <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-                <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">{children}</div>
+                <div className="nv-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden">{children}</div>
               </main>
             </div>
             </KoraDrawerProvider>

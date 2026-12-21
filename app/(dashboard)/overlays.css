@@ -1,0 +1,96 @@
+/*
+ * One look for every floating surface (dialogs, drawers, popovers, menus, toasts), whichever page opens it.
+ * Loaded last so section skins (settings, supporter, inbox, help, calendar, accounting…) cannot drift from the palette.
+ * Dark theme only: the light theme keeps its own remap in globals.css, which keys on the same navy class names.
+ */
+html:not([data-dashboard-theme="light"]) {
+  --ov-surface: #0b121b;
+  --ov-menu: #0e151e;
+  --ov-border: #2b3948;
+  --ov-field: #0c141d;
+  --ov-field-border: #2a3746;
+  --ov-raised: #111923;
+  --ov-hover: #1d2630;
+  --ov-line: #27313c;
+}
+
+/* Dialogs and drawers (Radix sets role=dialog on every Dialog.Content). */
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog) {
+  background: var(--ov-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--ov-border) !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .65) !important;
+  color: #e4edf7;
+}
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"]):not(.nv-kora-drawer) { border-radius: 12px !important; }
+html:not([data-dashboard-theme="light"]) .nv-kora-drawer { border-width: 0 0 0 1px !important; }
+html:not([data-dashboard-theme="light"]) :is(.no-overlay, .nv-drawer-overlay, [data-radix-dialog-overlay], .fixed.inset-0.z-50.bg-black\/70) { background: rgba(2, 5, 9, .72) !important; }
+
+/* Menus, selects, popovers and toasts. */
+html:not([data-dashboard-theme="light"]) :is(.nv-menu-panel, .nv-account-menu, .no-launcher-menu, [role="menu"], [role="listbox"], [data-sonner-toast]) {
+  background: var(--ov-menu) !important;
+  background-image: none !important;
+  border: 1px solid var(--ov-border) !important;
+  border-radius: 11px !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .6) !important;
+}
+html:not([data-dashboard-theme="light"]) :is(.nv-menu-panel, .nv-account-menu, [role="menu"]) [role="separator"] { background: var(--ov-line) !important; }
+html:not([data-dashboard-theme="light"]) :is([role="menuitem"], [role="option"])[data-highlighted],
+html:not([data-dashboard-theme="light"]) :is([role="menuitem"], [role="option"]):focus-visible { background: var(--ov-hover) !important; color: #fff; }
+html:not([data-dashboard-theme="light"]) .no-launcher-menu button:hover { background: var(--ov-hover); }
+
+/* Inside any floating surface: the old navy fills, borders and hovers become the neutral palette. */
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog, .nv-menu-panel) :is(
+  [class*="bg-[#0a1628]"], [class*="bg-[#0d1a2d]"], [class*="bg-[#0d1526]"], [class*="bg-[#070f1c]"], [class*="bg-[#0b1a2c]"], [class*="bg-[#0f1c30]"]
+) { background-color: var(--ov-field) !important; }
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog, .nv-menu-panel) :is(
+  [class*="bg-[#1e2d40]"], [class*="bg-[#2a3547]"], [class*="bg-[#162338]"], [class*="bg-[#1e2a3a]"], [class*="bg-[#243040]"]
+) { background-color: var(--ov-raised) !important; }
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog, .nv-menu-panel) :is(
+  [class*="border-[#1e2d40]"], [class*="border-[#2a3547]"], [class*="border-[#0d1a2d]"]
+) { border-color: var(--ov-field-border) !important; }
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog, .nv-menu-panel) [class*="divide-[#1e2d40]"] > :not([hidden]) ~ :not([hidden]) { border-color: var(--ov-line) !important; }
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog, .nv-menu-panel) :is(
+  [class*="hover:bg-[#1e2d40]"], [class*="hover:bg-[#162338]"], [class*="hover:bg-[#2a3547]"], [class*="hover:bg-[#0d1a2d]"], [class*="hover:bg-[#1e2a3a]"], [class*="focus:bg-[#1e2d40]"]
+):is(:hover, :focus) { background-color: var(--ov-hover) !important; }
+
+/* Fields inside dialogs. */
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select) {
+  background-color: var(--ov-field) !important;
+  border: 1px solid var(--ov-field-border) !important;
+  border-radius: 7px;
+  color: #d7e0e9;
+}
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog) :is(input, textarea, select):focus { border-color: #6388b7 !important; outline: none; box-shadow: none; --tw-ring-color: transparent; }
+/* Search boxes (icon + input in one wrapper): the wrapper is the field, the input inside has no box of its own. */
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog) [class*="search"]:has(>svg):has(>input) {
+  background-color: var(--ov-field) !important;
+  border: 1px solid var(--ov-field-border) !important;
+}
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog) [class*="search"]:has(>svg) > input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0;
+  padding-left: 0;
+}
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog) [class*="search"]:has(>svg):focus-within { border-color: #6388b7 !important; }
+
+/* Buttons inside dialogs: neutral secondary, quiet blue primary, muted red danger. */
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog) :is(.no-btn:not(.primary):not(.success):not(.danger), .nv-button:not(.na-primary):not(.nh-primary), .ot-button:not(.primary)) {
+  background: var(--ov-raised) !important;
+  background-image: none !important;
+  border: 1px solid #2b3744 !important;
+  color: #d7e1ec;
+}
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog) :is(.no-btn.primary, .no-btn.success, .ot-button.primary, .nv-button.na-primary, .nv-button.nh-primary, .ac-dialog button.bg-blue-600, [class*="bg-blue-600"], [class*="bg-[#757ee0]"]) {
+  background: #143865 !important;
+  background-image: none !important;
+  border: 1px solid #285488 !important;
+  color: #a9d0ff !important;
+}
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog) :is(.no-btn.primary, .no-btn.success, .ot-button.primary, [class*="bg-blue-600"]):not(:disabled):hover { background: #1a4577 !important; }
+html:not([data-dashboard-theme="light"]) :is([role="dialog"], [role="alertdialog"], .nv-dialog) .no-btn.danger { background: #34191d !important; border: 1px solid #633038 !important; color: #faadb6 !important; }
+
+/* Page actions that live in the top bar are compact. */
+.nv-topbar-actions .nc-add { width: 34px; height: 34px; border-radius: 9px; }
+.nv-topbar-actions .nc-add svg { width: 17px; height: 17px; }

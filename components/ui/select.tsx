@@ -36,7 +36,7 @@ const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "relative z-50 min-w-[8rem] overflow-hidden rounded-lg border border-[#2a3547] bg-[#0d1a2d] text-gray-200 shadow-lg",
+        "nv-menu-panel relative z-50 min-w-[8rem] overflow-hidden rounded-lg border border-[#2a3547] bg-[#0d1a2d] text-gray-200 shadow-lg",
         className
       )}
       position={position}

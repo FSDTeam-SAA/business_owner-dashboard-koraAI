@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { signOut } from 'next-auth/react';
 import { Activity, ArrowRight, Bell, Bot, Building2, Check, ChevronRight, CreditCard, Database, Download, Globe2, Loader2, LockKeyhole, Palette, Plus, RefreshCw, Settings2, ShieldCheck, SlidersHorizontal, Sparkles, Upload, Users } from 'lucide-react';
 import { Header } from '@/components/layout/header';
+import { TopbarActions } from './topbar';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { userApi, subscriptionApi } from '@/lib/api';
 import { ownerSettingsApi, settingsDate, settingsMoney, parseCustomerCsv, type OwnerSettingsData, type SettingsValue, type SettingsSection, type PrivacyRequest, type CustomField, type OwnerLocation, type DataJob } from '@/lib/owner-settings';
@@ -42,8 +43,9 @@ export default function OwnerSettings({ initialScope, initialSection }: { initia
   const refresh = () => { void client.invalidateQueries({ queryKey: ['owner-settings'] }); void client.invalidateQueries({ queryKey: ['owner-settings-preferences'] }); void client.invalidateQueries({ queryKey: ['user-profile'] }); };
   const data = query.data, title = data?.schema[section]?.title || (scope === 'global' ? globalTitles[section] : workspaceTitles[section]) || 'Settings';
   const actualScope = data?.schema[section]?.scope || scope;
-  return <><Header title={actualScope === 'global' ? 'Global Settings' : 'Business Settings'} /><main className="ns-page" data-density={String(data?.values.appearance.density || 'Comfortable')} data-contrast={String(data?.values.accessibility.highContrast || false)} data-underline={String(data?.values.accessibility.underlineLinks || false)} data-motion={data?.values.accessibility.reduceMotion || data?.values.appearance.reduceMotion ? 'reduced' : 'full'}>
-    <div className="ns-heading"><div><h1>{title}</h1><p>{data?.schema[section]?.description || (actualScope === 'global' ? 'Manage your personal NOVYA account, security, preferences and Kora experience.' : 'Configure your company, AI, integrations and data across NOVYA.')}</p></div><span className="ns-pill">{actualScope === 'global' ? 'Personal settings' : data?.organization?.name || 'Business settings'}</span></div>
+  const scopeLabel = actualScope === 'global' ? 'Global settings' : 'Business settings';
+  return <><Header title={section === 'overview' ? scopeLabel : title} back={section === 'overview' ? undefined : { href: settingsHref(actualScope, 'overview'), label: scopeLabel }} /><main className={`ns-page fit-page ${section === 'overview' ? 'ns-fit-overview' : ''}`} data-density={String(data?.values.appearance.density || 'Comfortable')} data-contrast={String(data?.values.accessibility.highContrast || false)} data-underline={String(data?.values.accessibility.underlineLinks || false)} data-motion={data?.values.accessibility.reduceMotion || data?.values.appearance.reduceMotion ? 'reduced' : 'full'}>
+    <TopbarActions><span className="ns-pill">{actualScope === 'global' ? 'Personal settings' : data?.organization?.name || 'Business settings'}</span></TopbarActions>
     {query.isLoading ? <Empty><Loader2 className="animate-spin mx-auto mb-3" size={22} />Loading settings...</Empty> : query.isError ? <Card title="Settings could not be loaded"><ErrorMessage error={query.error} /><div className="ns-actions"><Action onClick={() => void query.refetch()}><RefreshCw size={13} />Try again</Action></div></Card> : data ? <SettingsContent key={`${actualScope}:${section}`} data={data} scope={actualScope} section={section} refresh={refresh} /> : null}
   </main></>;
 }

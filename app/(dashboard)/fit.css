@@ -1,0 +1,353 @@
+/* Top bar: back link, page actions, pager. Fit-to-screen rules for pages that opt in with `.fit-page`. */
+
+/* Back link in the top bar: arrow + box, so it clearly reads as a button. */
+.nv-header-title.has-back{display:flex;align-items:center;gap:8px;min-width:0}
+.nv-header-title.has-back h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nv-breadcrumb-back{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:12px;font-weight:500;color:var(--nv-text);padding:5px 10px 5px 8px;border:1px solid var(--nv-border);border-radius:7px;background:var(--nv-raised);text-decoration:none}
+.nv-breadcrumb-back:hover{border-color:var(--nv-subtle)}
+.nv-breadcrumb-back svg{color:#8ab4ec;transition:transform .15s}
+.nv-breadcrumb-back:hover svg{transform:translateX(-2px)}
+.nv-crumb-sep{flex:none;color:var(--nv-subtle)}
+
+/* Page actions on the right of the top bar (desktop) or as a compact row in the page (smaller screens). */
+.nv-topbar-actions{--op-line:#222c38;--op-muted:#7d8a9b;display:flex;align-items:center;gap:8px;flex-shrink:0;min-width:0}
+.nv-topbar-actions:empty{display:none}
+.nv-topbar-actions:not(:empty){padding-right:14px;margin-right:2px;border-right:1px solid var(--nv-border)}
+.nv-topbar-actions .no-btn{min-height:34px;padding:6px 14px}
+.nv-topbar-actions .no-btn.square{height:34px;width:34px;border-radius:9px;padding:0}
+.nv-topbar-actions .no-tabs button{padding:7px 14px}
+.nv-page-actions{--op-line:#222c38;--op-muted:#7d8a9b;display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 20px 0}
+
+/* Pager for lists that fit the screen. */
+.nv-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;font-size:11px;color:var(--nv-muted);flex:none}
+.nv-pager>div{display:flex;gap:8px}
+.nv-pager-btn{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:5px 12px;border:1px solid var(--nv-border);border-radius:8px;background:var(--nv-raised);color:var(--nv-text);font-size:11px;cursor:pointer}
+.nv-pager-btn:disabled{opacity:.4;cursor:default}
+
+/* Fit to screen: desktop-sized windows only; smaller ones scroll as before. */
+@media (min-width:1024px) and (min-height:600px){
+  .nv-scroll:has(>.fit-page){overflow:hidden!important;display:flex;flex-direction:column}
+  .fit-page{flex:1 1 0!important;min-height:0}
+  .fit-page>.no-page:has(>.fit-fill){display:flex;flex-direction:column;overflow:hidden}
+  .no-page>.fit-fill{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  .fit-fill>.no-stats,.fit-fill>.no-toolbar,.fit-fill>.no-error,.fit-fill>.no-notice{flex:none}
+  .fit-fill>.no-columns{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+  .fit-fill>.no-panel{flex:1 1 0;min-height:0}
+  .no-panel:has(>.fit-list-box){display:flex;flex-direction:column;min-height:0}
+  .no-panel:has(>.fit-list-box)>:not(.fit-list-box){flex:none}
+  .fit-list-box{flex:1 1 0;min-height:0;overflow:auto}
+  .no-upcoming{display:none}
+  .no-columns>.no-stack{min-height:0}
+  .no-columns>.no-stack>.no-panel:last-child{flex:1 0 auto}
+}
+
+/* Forms: compact two-column page that fills the screen; smaller windows scroll inside the page area. */
+@media (min-width:1024px) and (min-height:600px){
+  .fit-page>.no-page:has(>.fit-form){padding-top:18px;padding-bottom:18px}
+  .no-page>.fit-form{min-height:100%;display:flex;flex-direction:column}
+  .fit-form>.no-columns{flex:1 0 auto}
+  .fit-form .no-columns>.no-panel:first-child{display:flex;flex-direction:column;padding-top:14px;padding-bottom:14px}
+  .fit-form .no-columns>.no-panel:first-child>.no-fields{gap:10px;margin-top:12px}
+  .fit-form .no-field{gap:5px}
+  .fit-form .no-field textarea{min-height:52px;height:52px}
+  .fit-form .no-field.no-panel{padding:12px 14px}
+  .fit-form .no-field.no-panel h3{margin-bottom:8px}
+  .fit-form .no-field.no-panel .no-toolbar{margin:8px 0 0}
+  .fit-form .no-form-actions{margin-top:auto;padding-top:12px}
+}
+@media (min-width:1100px) and (min-height:600px){.fit-form .no-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1500px) and (min-height:600px){.fit-form .no-fields{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1024px) and (min-height:600px){
+  .fit-form .no-field.no-panel .no-toolbar{flex-wrap:nowrap}
+  .fit-form .no-field.no-panel .no-toolbar input{flex:1 1 0}
+  .fit-form .no-field.no-panel .no-toolbar .no-btn{flex:none}
+}
+@media (min-width:1024px) and (min-height:600px){
+  .fit-form .no-columns>.no-panel:first-child>h2{margin-bottom:2px}
+  .fit-form .no-columns>.no-panel:first-child>p:first-of-type{margin:0 0 4px}
+  .fit-form .no-field textarea{min-height:44px;height:44px}
+  .fit-form .no-form-actions{padding-top:8px}
+}
+
+/* Detail pages: header card on top, the two columns fill the rest and scroll inside themselves when content is long. */
+@media (min-width:1024px) and (min-height:600px){
+  .fit-detail>.no-hero{flex:none;padding:16px 20px;margin-bottom:12px}
+  .fit-detail>.no-hero h2{font-size:18px;margin-bottom:4px}
+  .fit-detail>.no-hero .no-detail-meta{margin-top:10px}
+  .fit-detail>.no-columns>*{min-height:0;overflow-y:auto}
+  .fit-detail .no-pairs{gap:12px;margin:14px 0}
+  .fit-detail .no-panel{padding:14px 16px}
+  .fit-form .no-pairs{gap:12px;margin:14px 0}
+  .fit-form .no-split-note{margin:12px 0}
+}
+
+/* Tighter vertical rhythm so a whole page fits on a laptop screen. */
+@media (min-width:1024px) and (min-height:600px){
+  .fit-page>.no-page:has(>.fit-fill){padding-top:20px;padding-bottom:20px}
+  .fit-fill>.no-stats{margin-bottom:12px}
+  .fit-fill>.no-toolbar{margin:0 0 12px}
+  .fit-fill>.no-stats .no-stat{padding:14px 17px}
+  .fit-fill>.no-stats .no-stat strong{margin:6px 0}
+  .no-columns>.no-stack{overflow-y:auto}
+  .no-columns>.no-stack .no-panel{padding:14px 16px}
+  .no-columns>.no-stack .no-row{padding:10px 12px}
+  .no-columns>.no-stack .no-pairs{gap:12px;margin:12px 0}
+}
+
+/* Fill pages: everything that is not the growing list area keeps its natural height. */
+@media (min-width:1024px) and (min-height:600px){
+  .fit-fill>:not(.fit-list-box):not(.no-columns):not(.no-panel){flex:none}
+  .fit-fill>.no-pagination{padding-top:10px}
+  .fit-fill>.fit-list-box{margin-bottom:0}
+  .fit-fill>.fit-list-box>.nt-cards{align-content:start}
+}
+
+/* Top-bar greeting on the overview. */
+.nv-greeting{font-size:12px;color:var(--nv-muted);white-space:nowrap;margin-right:4px}
+@media (max-width:1279px){.nv-topbar-actions .nv-greeting{display:none}}
+
+/* Operations pages (Tasks, Requests, Workflows, Team): controls had no font size and fell back to the 16px browser default. */
+.no-page .no-tabs button,.no-page .no-btn,.nv-topbar-actions .no-btn{font-size:12px;line-height:1.2}
+.no-page .no-panel-heading p{font-size:11px;color:var(--op-muted);margin:4px 0 0}
+.no-page .no-row>time{font-size:11px;color:var(--op-muted)}
+.no-page .no-toolbar :is(input,select),.no-page .no-search input{font-size:12px}
+.no-page .no-empty>:is(span,p){font-size:12px}
+
+/* Overview: stats on top, the week schedule and activity fill the middle (rows added or removed to fit), insights stay compact. */
+@media (min-width:1024px) and (min-height:600px){
+  .nv-overview.fit-page{display:flex;flex-direction:column;min-height:0}
+  .nv-overview.fit-page>.nv-overview-content{flex:1 1 0;min-height:0;width:100%;max-width:none;display:flex;flex-direction:column;padding:18px 25px 12px}
+  .nv-overview.fit-page .nv-stat-grid{flex:none;margin-bottom:14px}
+  .nv-overview.fit-page .nv-stat{min-height:0;padding:12px 14px 10px}
+  .nv-overview.fit-page .nv-overview-middle{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+  .nv-overview.fit-page :is(.nv-schedule,.nv-recent-activity){min-height:0;display:flex;flex-direction:column}
+  .nv-overview.fit-page :is(.nv-schedule,.nv-recent-activity)>:not(.nv-schedule-list):not(.nv-activity-list){flex:none}
+  .nv-overview.fit-page :is(.nv-schedule-list,.nv-activity-list){flex:1 1 0;min-height:0;overflow:auto}
+  .nv-overview.fit-page .nv-week-days{margin:10px 0}
+  .nv-overview.fit-page .nv-more-link{margin-top:10px}
+  .nv-overview.fit-page .nv-insights{flex:none;margin-top:14px}
+  .nv-overview.fit-page .nv-insight-heading{margin-bottom:10px}
+  .nv-overview.fit-page .nv-insight-card{min-height:0;padding-top:12px;padding-bottom:12px}
+  .nv-overview.fit-page .nv-insight-card>p{margin:8px 0 10px}
+  .nv-overview.fit-page .nv-insight-card>p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .nv-overview.fit-page .nv-overview-footer{flex:none;margin-top:10px}
+}
+
+/* Calendar: toolbar on top, the time grid / month / agenda fills the rest and scrolls inside; the side column scrolls on its own. */
+@media (min-width:1024px) and (min-height:600px){
+  .nc-page.fit-page{display:flex;flex-direction:column;min-height:0}
+  .nc-page.fit-page>.nc-content{flex:1 1 0;min-height:0;width:100%;max-width:none;display:flex;flex-direction:column;padding:16px 24px}
+  .nc-page.fit-page .nc-workspace{flex:1 1 0;min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+  .nc-page.fit-page .nc-main{display:flex;flex-direction:column;min-height:0}
+  .nc-page.fit-page .nc-main>:not(.nc-grid-scroll):not(.nc-month):not(.nc-agenda){flex:none}
+  .nc-page.fit-page .nc-main>:is(.nc-grid-scroll,.nc-month,.nc-agenda){flex:1 1 0;min-height:0;overflow:auto}
+  .nc-page.fit-page .nc-grid-head{position:sticky;top:0;z-index:3;background:var(--nv-panel)}
+  .nc-page.fit-page .nc-side{min-height:0;overflow-y:auto}
+  .nc-page.fit-page .nc-side>.nc-panel:last-child{flex:1 0 auto}
+}
+
+/* Live View: stats on top, the main list fills its panel (paged), the side column scrolls inside itself. */
+@media (min-width:1024px) and (min-height:600px){
+  .nl-page.fit-page{display:flex;flex-direction:column;min-height:0}
+  .nl-page.fit-page>.nl-content{flex:1 1 0;min-height:0;width:100%;max-width:none;display:flex;flex-direction:column;padding:18px 24px 12px}
+  .nl-page.fit-page .nl-content>:not(.nl-columns):not(.nl-panel){flex:none}
+  .nl-page.fit-page .nl-stats{margin-bottom:14px}
+  .nl-page.fit-page .nl-stats article{min-height:0;padding:12px 14px}
+  .nl-page.fit-page .nl-content>:is(.nl-columns,.nl-panel){flex:1 1 0;min-height:0}
+  .nl-page.fit-page .nl-content>.nl-panel{overflow-y:auto}
+  .nl-page.fit-page .nl-columns{grid-template-rows:minmax(0,1fr)}
+  .nl-page.fit-page .nl-columns>.nl-panel{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .nl-page.fit-page .nl-columns>.nl-panel>:not(.fit-list-box){flex:none}
+  .nl-page.fit-page .nl-columns>.nl-panel>.fit-list-box{flex:1 1 0;min-height:0;overflow:auto}
+  .nl-page.fit-page .nl-columns>.nl-panel:not(:has(>.fit-list-box)){overflow-y:auto}
+  .nl-page.fit-page .nl-side{min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+  .nl-page.fit-page .nl-side>.nl-panel:last-child{flex:1 0 auto}
+  .nl-page.fit-page .nl-footer{margin-top:8px}
+}
+/* Selects in the top bar look like the other top-bar controls. */
+.nv-topbar-actions select{min-height:34px;padding:0 28px 0 11px;border:1px solid var(--nv-border);border-radius:9px;background-color:var(--nv-raised);color:var(--nv-text);font-size:12px}
+
+/* Accounting: stats and a compact revenue chart on top, the invoice table fills the rest (rows fitted, paged); the side column scrolls. */
+.ac-chart-box{height:220px}
+@media (min-width:1024px) and (min-height:600px){
+  .accounting-page.fit-page{height:auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+  .accounting-page.fit-page .ac-content{flex:1 1 0;min-height:0;max-width:none;display:flex;flex-direction:column;padding:16px 24px}
+  .accounting-page.fit-page .ac-content>:not(.ac-layout){flex:none}
+  .accounting-page.fit-page .ac-layout{flex:1 1 0;min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+  .accounting-page.fit-page .ac-main{min-height:0;gap:14px}
+  .accounting-page.fit-page .ac-main>:not(.ac-invoices){flex:none}
+  .accounting-page.fit-page .ac-main>.ac-invoices{flex:1 1 0;min-height:0}
+  .accounting-page.fit-page .ac-stats>div>div{min-height:0;padding:12px 16px}
+  .accounting-page.fit-page .ac-stats p.text-2xl{font-size:24px;margin-top:4px}
+  .accounting-page.fit-page .ac-stats .flex.items-center.gap-3{gap:8px}
+  .accounting-page.fit-page .ac-chart-panel>div:first-child{padding-top:14px;padding-bottom:6px}
+  .accounting-page.fit-page .ac-chart-panel>div:last-child{padding-bottom:12px}
+  .accounting-page.fit-page .ac-chart-box{height:clamp(130px,19vh,240px)}
+  .accounting-page.fit-page .ac-invoice-box :is(th,td){padding-top:9px;padding-bottom:9px}
+  .accounting-page.fit-page .ac-aside{min-height:0;overflow-y:auto;gap:14px}
+  .accounting-page.fit-page .ac-aside>div{flex-shrink:0}
+  .accounting-page.fit-page .ac-aside>div:last-child{flex:1 0 auto}
+}
+
+/* Tool pages (Services, Kora Go): stats on top, the main list panel fills the rest (rows fitted, paged); side columns scroll. */
+@media (min-width:1024px) and (min-height:600px){
+  .ot-page.fit-page{display:flex;flex-direction:column;min-height:0}
+  .ot-page.fit-page>.ot-content{flex:1 1 0;min-height:0;max-width:none;display:flex;flex-direction:column;padding:18px 24px 16px}
+  .ot-page.fit-page .ot-content>*{flex:none}
+  .ot-page.fit-page .ot-stats{margin-bottom:14px}
+  .ot-page.fit-page .ot-stats>*{padding-top:13px;padding-bottom:13px;min-height:0}
+  .ot-page.fit-page .ot-content>:is(.ot-panel,.ot-go-layout){flex:1 1 0;min-height:0}
+  .ot-page.fit-page .ot-panel:has(.fit-list-box){display:flex;flex-direction:column;min-height:0}
+  .ot-page.fit-page .ot-panel:has(.fit-list-box)>:not(.fit-list-box){flex:none}
+  .ot-page.fit-page .ot-panel>.fit-list-box{flex:1 1 0;min-height:0;overflow:auto}
+  .ot-page.fit-page .ot-panel-heading{padding-top:14px;padding-bottom:14px}
+  .ot-page.fit-page .ot-service-grid{padding-top:4px;padding-bottom:14px;gap:12px}
+  .ot-page.fit-page .ot-service-card{padding:14px 16px}
+  .ot-page.fit-page .ot-service-card p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .ot-page.fit-page .ot-go-layout{align-items:stretch;grid-template-rows:minmax(0,1fr)}
+  .ot-page.fit-page .ot-go-layout>.ot-stack:first-child{min-height:0}
+  .ot-page.fit-page .ot-go-layout>.ot-stack:first-child>.ot-fill-panel{flex:1 1 0;min-height:0}
+  .ot-page.fit-page .ot-go-layout>.ot-stack:first-child>:not(.ot-fill-panel){flex:none;max-height:38%;overflow-y:auto}
+  .ot-page.fit-page .ot-go-layout>aside{min-height:0;overflow-y:auto}
+  .ot-page.fit-page .ot-go-layout>aside>:last-child{flex:1 0 auto}
+}
+
+/* Help Center and Support: the bottom row of columns reaches the bottom edge; the ticket list fills its panel (rows fitted, paged). */
+@media (min-width:1024px) and (min-height:600px){
+  .nh-page.fit-page{display:flex;flex-direction:column;min-height:0}
+  .nh-page.fit-page>.nh-content{flex:1 1 0;min-height:0;width:100%;max-width:none;display:flex;flex-direction:column;padding:18px 24px 16px;overflow-y:auto}
+  .nh-page.fit-page .nh-content>*{flex:none}
+  .nh-page.fit-page .nh-stats{margin-bottom:14px}
+  .nh-page.fit-page .nh-stats .nh-panel{padding-top:14px;padding-bottom:14px}
+  .nh-page.fit-page .nh-content>:is(.nh-columns,.nh-article-layout):last-child{flex:1 0 auto;align-items:stretch}
+  .nh-page.fit-page .nh-content>.nh-columns:has(.fit-list-box){flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+  .nh-page.fit-page .nh-panel:has(>.fit-list-box){display:flex;flex-direction:column;min-height:0}
+  .nh-page.fit-page .nh-panel:has(>.fit-list-box)>:not(.fit-list-box){flex:none}
+  .nh-page.fit-page .nh-panel>.fit-list-box{flex:1 1 0;min-height:0;overflow:auto}
+  .nh-page.fit-page .nh-ticket-row{padding:14px 0}
+  .nh-page.fit-page .nh-columns>aside,.nh-page.fit-page .nh-columns>.nh-panel:last-child{align-self:stretch}
+  .nh-page.fit-page .nh-conversation{min-height:0;overflow-y:auto}
+}
+
+/* Assistant projects: filters and one row of folders on top, the conversation list fills the rest (rows fitted, paged). */
+@media (min-width:1024px) and (min-height:600px){
+  .na-page.fit-page{display:flex;flex-direction:column;min-height:0}
+  .na-page.fit-page>.na-projects-content{flex:1 1 0;min-height:0;width:100%;max-width:none;display:flex;flex-direction:column;padding:18px 26px 14px}
+  .na-page.fit-page>.na-projects-content>*{flex:none}
+  .na-page.fit-page>.na-projects-content>.fit-list-box{flex:1 1 0;min-height:0;overflow:auto}
+  .na-page.fit-page .na-folder-grid{margin:12px 0 0}
+  .na-page.fit-page .na-folder-grid+.nv-pager{padding-top:8px}
+  .na-page.fit-page .na-history-heading{margin-top:16px;margin-bottom:12px}
+  .na-page.fit-page .na-pagination{margin-top:10px}
+}
+
+/* Settings: the settings area scrolls inside itself for long forms; the overview fits without scrolling. */
+@media (min-width:1024px) and (min-height:600px){
+  .nv-scroll>.nv-header{flex:none}
+  main.ns-page.fit-page{min-height:0;overflow-y:auto;padding:18px 24px 18px}
+  main.ns-page.fit-page.ns-fit-overview{display:flex;flex-direction:column;overflow:hidden}
+  .ns-fit-overview>*{flex:none}
+  .ns-fit-overview>.ns-summary{padding-top:14px;padding-bottom:14px;margin-bottom:0}
+  .ns-fit-overview>.ns-grid{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr);gap:14px;margin-top:14px}
+  .ns-fit-overview .ns-overview-card{min-height:0;padding:14px 18px;gap:8px;overflow:hidden}
+  .ns-fit-overview .ns-overview-card ul{padding-top:8px;line-height:1.7}
+  .ns-fit-overview .ns-overview-card .ns-arrow{margin-top:auto}
+}
+
+/* Supporter overview: stats and channel cards on top, the activity list fills the bottom row (rows fitted, paged). Channel and section pages scroll inside the page area. */
+.nv-topbar-actions .ns-tabs{margin:0}
+@media (min-width:1024px) and (min-height:600px){
+  .ns-page.fit-page:not(main){display:flex;flex-direction:column;min-height:0;height:auto;overflow:hidden}
+  .ns-page.fit-page:not(main)>.ns-content{flex:1 1 0;min-height:0;width:100%;max-width:none;overflow-y:auto;padding:18px 24px 16px}
+  .ns-fit-supporter>.ns-content{display:flex;flex-direction:column;overflow:hidden!important}
+  .ns-fit-supporter>.ns-content>*{flex:none}
+  .ns-fit-supporter .ns-stats{margin-bottom:14px}
+  .ns-fit-supporter .ns-stats article{min-height:0;padding:13px 16px}
+  .ns-fit-supporter .ns-stats article>strong{margin:9px 0 7px}
+  .ns-fit-supporter>.ns-content>.ns-overview-bottom{flex:1 1 0;min-height:0;margin-top:14px;grid-template-rows:minmax(0,1fr)}
+  .ns-fit-supporter .ns-overview-bottom>.ns-panel{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .ns-fit-supporter .ns-overview-bottom>.ns-panel>:not(.fit-list-box){flex:none}
+  .ns-fit-supporter .ns-overview-bottom>.ns-panel>.fit-list-box{flex:1 1 0;min-height:0;overflow:auto}
+  .ns-fit-supporter .ns-overview-bottom>.ns-panel:last-child{overflow-y:auto}
+  .ns-fit-supporter .ns-activity>a{padding:11px 0}
+}
+@media (min-width:1024px) and (min-height:600px){.ns-fit-supporter .ns-channel-cards{margin-bottom:0}}
+
+/* NOVYA Brain: own header on top; the block area and the knowledge column fill the screen and scroll inside themselves if needed. */
+@media (min-width:1024px) and (min-height:600px){
+  .na-brain-page.fit-page{min-height:0;overflow:hidden}
+  .na-brain-page.fit-page>.na-brain-header{flex:none}
+  .na-brain-page.fit-page .na-brain-workspace{flex:1 1 0;min-height:0}
+  .na-brain-page.fit-page .na-brain-main{min-height:0;overflow-y:auto}
+  .na-brain-page.fit-page .na-knowledge-sidebar{min-height:0;overflow-y:auto}
+  .na-brain-page.fit-page .na-library-tools{margin-bottom:18px}
+}
+
+/* Inbox: chat or mail panes fill the screen; each pane scrolls inside. */
+@media (min-width:1024px) and (min-height:600px){
+  .ni-page.fit-page{height:auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+  .ni-page.fit-page>.ni-body{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:16px 24px 16px!important}
+  .ni-page.fit-page>.ni-body>*{flex:none}
+  .ni-page.fit-page>.ni-body>:is(.ni-chat-layout,.ni-email-layout),.ni-page.fit-page>.ni-body>*:has(>.ni-email-layout){flex:1 1 0;min-height:0!important;height:auto!important}
+  .ni-page.fit-page>.ni-body>*:has(>.ni-email-layout){display:flex;flex-direction:column}
+  .ni-page.fit-page .ni-email-layout{flex:1 1 0;min-height:0!important;height:auto!important}
+}
+/* Inbox / Email switch and compose button in the top bar: same look as the other top-bar tabs. */
+.nv-topbar-actions .ni-heading{padding:0!important;gap:8px}
+.nv-topbar-actions .ni-heading>div:first-child{display:flex;gap:2px;padding:3px;border:1px solid var(--nv-border)!important;border-radius:9px;background:var(--nv-raised)!important}
+.nv-topbar-actions .ni-heading>div:first-child>button{font-size:12px;padding:6px 12px;border-radius:7px;background:transparent;color:var(--nv-muted)}
+.nv-topbar-actions .ni-heading>div:first-child>button.bg-blue-600{background:#202934!important;color:#eef1f6!important;border:1px solid #344052}
+.nv-topbar-actions .ni-heading>button{width:34px;height:34px;border-radius:9px;background:var(--nv-raised)!important;border:1px solid var(--nv-border);font-size:0;padding:0;gap:0;color:var(--nv-text)}
+.nv-topbar-actions .ni-heading>button>svg{margin:0;width:17px;height:17px}
+
+/* Operations tabs and buttons in the top bar. */
+.nv-topbar-actions .no-tabs button{font-size:12px;line-height:1.2;padding:7px 14px}
+.no-workflow-start>.no-btn:last-child{align-self:flex-start;font-size:12px}
+@media (min-width:1024px) and (min-height:600px){
+  main.ns-page.fit-page:not(.ns-fit-overview){display:flex;flex-direction:column}
+  main.ns-page.fit-page:not(.ns-fit-overview)>*{flex:none}
+  main.ns-page.fit-page:not(.ns-fit-overview)>:last-child{flex:1 0 auto;align-items:stretch}
+}
+
+/* Team: employee record and employee form. Columns scroll on their own; the heading, tabs, steps and step footer stay put. */
+.no-page .nt-detail-box p{font-size:12px;line-height:1.5}
+@media (min-width:1024px) and (min-height:600px){
+  .nt-record>.nt-record-heading{margin-bottom:12px}
+  .nt-record>.nt-record-tabs,.nt-employee-form>.nt-invitation-steps{margin-bottom:12px}
+  .fit-detail>.no-columns>*{padding-right:2px}
+  .nt-employee-form>.no-workflow-footer{flex:none;margin-top:12px;padding-top:10px;padding-bottom:10px}
+  .no-page>.nt-form-scroll{overflow-y:auto;display:block}
+}
+.no-page .no-workflow-footer>span{font-size:12px}
+
+/* Operations dialogs and permission rows: same text sizes as the pages. */
+.no-dialog.no-dialog .no-btn{font-size:12px;line-height:1.2}
+.no-dialog.no-dialog h2{font-size:18px}
+.no-dialog.no-dialog>p{font-size:12px;line-height:1.5}
+.no-page .nt-permission>span{font-size:13px}
+
+/* Tab groups in the top bar: one segmented control everywhere (Workflows, Requests, Tasks, Live View, Supporter, Inbox). */
+.nv-topbar-actions .no-tabs,.nv-topbar-actions .ns-tabs{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:3px;border:1px solid var(--nv-border);border-radius:9px;background:var(--nv-raised)}
+.nv-topbar-actions .no-tabs button,.nv-topbar-actions .ns-tabs>:is(a,button){font-size:12px;line-height:1.2;padding:6px 12px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--nv-muted);white-space:nowrap}
+.nv-topbar-actions .no-tabs button.active,.nv-topbar-actions .ns-tabs .selected{background:#202934;color:#eef1f6;border-color:#344052}
+.nv-topbar-actions .nl-tabs{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:3px;border:1px solid var(--nv-border);border-radius:9px;background:var(--nv-raised);margin:0}
+.nv-topbar-actions .nl-tabs>a{font-size:12px;line-height:1.2;padding:6px 12px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--nv-muted);white-space:nowrap;min-height:0}
+.nv-topbar-actions .nl-tabs>a.selected{background:#202934;color:#eef1f6;border-color:#344052;box-shadow:none}
+
+/* Request list: the status column grows to fit "Changes requested". */
+@media (min-width:1201px){.no-request-table .no-row,.no-list-header{grid-template-columns:1.1fr 1.9fr 1fr 120px}}
+
+/* Short desktop windows (≤ 820px tall): compact cards so Workflows, Settings overview and the Brain library still fit. */
+@media (min-width:1024px) and (min-height:600px) and (max-height:820px){
+  .no-workflow-start .no-workflow-card small{display:none}
+  .no-workflow-start .no-workflow-card{min-height:0;padding-top:10px;padding-bottom:10px}
+  .no-workflow-start .no-workflow-group{margin-bottom:8px}
+  .ns-fit-overview .ns-overview-card ul>li:nth-child(n+2){display:none}
+  .ns-fit-overview .ns-overview-card ul{padding-top:6px}
+  .na-brain-page.fit-page .na-block-card-details>span:nth-child(2){display:none}
+  .na-brain-page.fit-page .na-block-card-details{padding-top:8px;padding-bottom:8px;gap:4px}
+  .na-brain-page.fit-page .na-block-card{padding-top:12px;padding-bottom:12px}
+}
+@media (min-width:1024px) and (min-height:600px) and (max-height:760px){
+  .na-brain-page.fit-page .na-block-card header p,.na-brain-page.fit-page .na-block-card-details{display:none}
+}

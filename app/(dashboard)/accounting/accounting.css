@@ -25,7 +25,7 @@
 .accounting-page button.bg-blue-600:hover{background:#858ce8}
 .accounting-page .ac-chart-panel>div:first-child{padding-bottom:4px}
 .accounting-page .ac-chart-panel>div:last-child{padding:0 18px 16px}
-.accounting-page .recharts-wrapper{max-width:100%}
+.accounting-page .recharts-responsive-container{max-width:100%}
 .accounting-page .ac-aside>div:first-child>div{padding:20px}
 .accounting-page .ac-aside>div:last-child{flex:none}
 .accounting-page .ac-aside .min-h-\[62px\]{margin-top:16px;background:var(--nv-raised);border-color:var(--nv-border)}

@@ -140,7 +140,7 @@ export function NotificationBell() {
       </Button>
 
       {isOpen ? (
-        <div className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-xl border border-[#1e2d40] bg-[#0a1628] shadow-2xl sm:w-96">
+        <div className="nv-menu-panel absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-xl border border-[#1e2d40] bg-[#0a1628] shadow-2xl sm:w-96">
           <div className="flex items-center justify-between border-b border-[#1e2d40] px-4 py-3">
             <div>
               <p className="text-sm font-semibold text-gray-100">Notifications</p>
